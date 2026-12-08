@@ -1,11 +1,11 @@
-"""Stacks of GDN2 and causal attention blocks, ordered by a repeated pattern."""
+"""Stacks of GDN2, causal attention, and FFN-only blocks."""
 
 from dataclasses import dataclass
 import math
 
 from torch import nn
 
-from core.model import Block, CausalAttention, MLP, Transformer
+from core.model import Block, CausalAttention, MLP, Transformer, make_norm
 from models.gated_deltanet2 import Config as GDN2Config
 from models.gated_deltanet2 import GatedDelta2Block
 from models.positional import rope_cache, rotate_half
@@ -23,8 +23,8 @@ class Config(GDN2Config):
         super().__post_init__()
         if (not isinstance(self.layer_pattern, (tuple, list))
                 or not self.layer_pattern
-                or any(kind not in ("gdn2", "attention") for kind in self.layer_pattern)):
-            raise ValueError("model.layer_pattern must be a nonempty list of gdn2/attention")
+                or any(kind not in ("gdn2", "attention", "ffn") for kind in self.layer_pattern)):
+            raise ValueError("model.layer_pattern must be a nonempty list of gdn2/attention/ffn")
         if type(self.use_pos_embedding) is not bool:
             raise ValueError("model.use_pos_embedding must be a boolean")
         if self.attention_pos_encoding not in ("nope", "rope"):
@@ -50,10 +50,24 @@ class RotaryAttention(CausalAttention):
         return q * cos + rotate_half(q) * sin, k * cos + rotate_half(k) * sin
 
 
+class FFNBlock(nn.Module):
+    """Tokenwise pre-norm FFN residual, with no sequence mixer."""
+
+    def __init__(self, config, layer_idx=0):
+        super().__init__()
+        self.norm = make_norm(config)
+        self.mlp = MLP(config, layer_idx)
+
+    def forward(self, x):
+        return x + self.mlp(self.norm(x))
+
+
 def build_block(config, layer_idx):
     kind = config.layer_pattern[layer_idx % len(config.layer_pattern)]
     if kind == "gdn2":
         return GatedDelta2Block(config, layer_idx)
+    if kind == "ffn":
+        return FFNBlock(config, layer_idx)
     attention = RotaryAttention if config.attention_pos_encoding == "rope" else CausalAttention
     return Block(config, attention(config, layer_idx), MLP(config, layer_idx))
 
