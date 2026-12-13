@@ -6,6 +6,8 @@ from models.attention_design import Config as AttentionConfig
 from models.attention_design import build_model as build_attention
 from models.ffn_gating import Config as FFNConfig
 from models.ffn_gating import build_model as build_ffn
+from models.delta_ffn import Config as DeltaFFNConfig
+from models.delta_ffn import build_model as build_delta_ffn
 from models.gated_deltanet import Config as GatedDeltaNetConfig
 from models.gated_deltanet import Model as GatedDeltaNetModel
 from models.looped import Config as LoopedConfig
@@ -33,6 +35,8 @@ MODELS = {
     "attention_design": (AttentionConfig, build_attention),
     "ffn_gating": (FFNConfig, build_ffn),
     "gated_deltanet": (GatedDeltaNetConfig, GatedDeltaNetModel),
+    "gdn_ffn": (DeltaFFNConfig, build_delta_ffn),
+    "kda": (DeltaFFNConfig, build_delta_ffn),
     "looped": (LoopedConfig, build_looped),
     "taylor": (TaylorConfig, build_taylor),
     "relumax": (RelumaxConfig, build_relumax),
