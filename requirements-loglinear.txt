@@ -1,0 +1,10 @@
+# Log-linear attention (models/log_linear.py) runs the authors' package as is.
+# Install into a separate CUDA environment: the package pins
+# flash-linear-attention 0.1.2 (through its flame submodule), which is older
+# than the FLA kernels models/gated_deltanet.py calls. The authors' Dockerfile
+# uses pytorch 2.6.0 with CUDA 12.4. Their requirements also pull mamba-ssm and
+# causal-conv1d, which compile CUDA code on install.
+# The repository has no license: use it as a dependency, do not copy its code.
+-r requirements.txt
+flash-linear-attention @ git+https://github.com/fla-org/flash-linear-attention.git@e5c18bf633bb093a38ad915c2cfe3979425ab27c
+hattention @ git+https://github.com/HanGuo97/log-linear-attention.git@7f8644159c1406fae1ad863829a5b3a4fbf63022

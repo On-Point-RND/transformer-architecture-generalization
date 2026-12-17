@@ -22,7 +22,23 @@ paths:
 #   ffn_gating       GELU | ReLU | SwiGLU
 #   looped           один блок, применяемый n_loops раз с общими весами
 #   taylor           Taylor attention вместо softmax
+#   taylor_mean      n_taylor=4, clamp_min=1e-6
+#   cosformer        reweight=true
+#   polynomial       degree=3
 #   relumax          compact-support polynomial attention
+#   relumean         degree=2, window=1.0
+#   squared_relumean      delta_init=1.0
+#   relu_delta            delta_init=1.0
+#   squared_relu_delta    delta_init=1.0
+#   squared_relumax_delta degree=2, delta_init=1.0
+#   normrelu         нормализация весов после ReLU
+#   rela             power=1.0 (для rela, tra и tda нужен torch>=2.4)
+#   tra              power=2.0, beta=1.0, kappa=1.0, learn_beta=false
+#   tda              параметры tra и lambda_init=0.5
+#   sparsemax        разреженное внимание
+#   entmax           alpha=4/3, n_iter=50
+#   asentmax         alpha=1.5, scale_type=adapt | learn
+#   log_linear       base=mamba2 | gated_deltanet (CUDA, requirements-loglinear.txt)
 #   lssa             LSSA attention с RoPE
 #   lssar            rectified LSSA
 
